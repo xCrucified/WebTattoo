@@ -134,9 +134,9 @@ export default function CyclingGallery({ images }: CyclingGalleryProps) {
   return (
     <div className={"relative w-full overflow-hidden"}>
       {/* 5 columns side-by-side with responsive spacing */}
-      <div className="grid grid-cols-5 gap-2 sm:gap-4 md:gap-5 w-[90%] m-auto">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-5 w-full">
         <AnimatePresence mode="popLayout" initial={false}>
-          {currentImages.map((image) => (
+          {currentImages.map((image, index) => (
             <motion.div
               key={image.id}
               layout
@@ -149,7 +149,7 @@ export default function CyclingGallery({ images }: CyclingGalleryProps) {
                 stiffness: 180,
                 damping: 26,
               }}
-              className="relative aspect-3/4 w-full overflow-hidden rounded-xl shadow-md transition-shadow hover:shadow-lg"
+              className={`relative aspect-3/4 w-full overflow-hidden rounded-[20px] shadow-md transition-shadow hover:shadow-lg ${index >= 3 ? "hidden lg:block" : index === 2 ? "hidden sm:block" : ""}`}
             >
               <CardImage src={image.imageUrl} />
             </motion.div>
