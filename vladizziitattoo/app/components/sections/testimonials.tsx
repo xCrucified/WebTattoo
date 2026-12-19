@@ -119,7 +119,12 @@ export function Testimonials({ image }: { image?: GalleryImage }) {
 
       <div className="mt-12 grid gap-5 md:mt-16 md:grid-cols-2 xl:grid-cols-3">
         {testimonials.map((t, index) => (
-          <Reveal key={index} delay={(index % 3) * 0.08} className="h-full">
+          <Reveal
+            key={index}
+            delay={(index % 3) * 0.08}
+            // Tablets and phones show only the first 3 reviews.
+            className={cn("h-full", index >= 3 && "hidden lg:block", index === 2 && "md:col-span-2 lg:col-span-1")}
+          >
             <figure className={cn(panel, "flex h-full flex-col gap-5 rounded-[20px] p-6 sm:p-8")}>
               <div className="flex items-center gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-white/10 text-lg font-light text-white">

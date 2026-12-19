@@ -1,24 +1,14 @@
 "use server";
 
-import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { put, del } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
-import { ADMIN_COOKIE, isValidSessionToken } from "@/lib/auth";
+import { requireAdmin } from "@/lib/require-admin";
 
 // The gallery that the site shows and the admin panel uploads into.
 const GALLERY_ID = 7;
 // Matches experimental.serverActions.bodySizeLimit in next.config.ts.
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-
-// Server actions are public HTTP endpoints, so each one checks the session
-// itself; the proxy only guards the /admin pages.
-async function requireAdmin() {
-  const token = (await cookies()).get(ADMIN_COOKIE)?.value;
-  if (!(await isValidSessionToken(token))) {
-    throw new Error("Unauthorized");
-  }
-}
 
 function getImageFile(formData: FormData): File {
   const file = formData.get("image");
