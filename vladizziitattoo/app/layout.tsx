@@ -20,7 +20,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="font-thin max-w-[100vw] overflow-x-hidden bg-black">
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className="font-thin max-w-[100vw] overflow-x-hidden bg-black">
       <head>
         {process.env.NODE_ENV === "development" && (
           // Some browser extensions (e.g. Bitdefender) add `bis_skin_checked` to every
