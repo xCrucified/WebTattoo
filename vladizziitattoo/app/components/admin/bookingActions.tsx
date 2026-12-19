@@ -10,12 +10,13 @@ const base = "rounded-lg px-3 py-1.5 text-sm transition disabled:opacity-50";
 export function BookingActions({ id, status }: { id: number; status: BookingStatus }) {
   const [busy, setBusy] = useState(false);
 
-  async function run(action: () => Promise<void>) {
+  async function run(action: () => Promise<{ ok: boolean; error?: string } | void>) {
     setBusy(true);
     try {
-      await action();
-    } catch (error) {
-      alert("Something went wrong: " + (error as Error).message);
+      const result = await action();
+      if (result && !result.ok) alert(result.error);
+    } catch {
+      alert("Something went wrong. Please reload the page and try again.");
     } finally {
       setBusy(false);
     }
