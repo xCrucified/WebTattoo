@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import React from "react";
 
@@ -24,10 +24,12 @@ export const CardImage: React.FC<Props> = ({
       onClick={onClick}
     >
       <div className="relative w-full h-full">
-        <img
+        <Image
           src={src}
           alt={alt}
-          className="w-full h-full object-cover transition-all duration-300 ease-in-out transform 
+          fill
+          sizes="(min-width: 1024px) 20vw, (min-width: 640px) 33vw, 50vw"
+          className="object-cover transition-all duration-300 ease-in-out transform 
                      grayscale-100 hover:grayscale-0 hover:scale-105 " 
         />
       </div>

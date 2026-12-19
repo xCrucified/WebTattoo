@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { openSchedule } from "@/lib/schedule";
@@ -35,12 +36,12 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
                   aspects[index % aspects.length],
                 )}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src={img.imageUrl}
                   alt={`Tattoo work ${index + 1}`}
-                  loading="lazy"
-                  className="h-full w-full object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
+                  fill
+                  sizes="(min-width: 640px) 33vw, 100vw"
+                  className="object-cover grayscale transition duration-500 group-hover:scale-105 group-hover:grayscale-0"
                 />
                 <span
                   className="

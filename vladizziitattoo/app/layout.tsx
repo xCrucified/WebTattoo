@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import Script from "next/script";
@@ -9,9 +9,40 @@ const outfit = Outfit({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://www.vladizzii.com";
+const DESCRIPTION =
+  "Custom tattoos by Vlada: fine line, lettering, cover-ups, Japanese style, dotwork, neotribal and more. See the portfolio and book a session online.";
+
 export const metadata: Metadata = {
-  title: "Vladizzii Tattoo",
-  description: "Created by human, made for human",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Vladizzii Tattoo · Custom tattoos by Vlada",
+    template: "%s · Vladizzii Tattoo",
+  },
+  description: DESCRIPTION,
+  applicationName: "Vladizzii Tattoo",
+  keywords: ["tattoo", "tattoo artist", "custom tattoo", "fine line tattoo", "cover-up tattoo", "tattoo booking", "Vladizzii"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Vladizzii Tattoo",
+    title: "Vladizzii Tattoo · Custom tattoos by Vlada",
+    description: DESCRIPTION,
+    images: [{ url: "/main_img/photo_5355173969113325595_x.jpg", alt: "Vlada, tattoo artist" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Vladizzii Tattoo · Custom tattoos by Vlada",
+    description: DESCRIPTION,
+    images: ["/main_img/photo_5355173969113325595_x.jpg"],
+  },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({

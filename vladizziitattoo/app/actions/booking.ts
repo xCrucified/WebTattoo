@@ -141,8 +141,9 @@ export async function setBookingStatus(id: number, status: BookingStatus): Promi
   return { ok: true };
 }
 
-export async function deleteBooking(id: number) {
+export async function deleteBooking(id: number): Promise<BookingResult> {
   await requireAdmin();
-  await prisma.booking.delete({ where: { id } });
+  const result = await prisma.booking.deleteMany({ where: { id } });
   revalidatePath("/admin");
+  return result.count > 0 ? { ok: true } : { ok: false, error: "This booking was already deleted." };
 }
