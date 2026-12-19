@@ -1,12 +1,14 @@
 /* eslint-disable @next/next/no-img-element */
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
-
-
+import { logout } from "../actions/auth";
 import { ReadButton } from "../components/admin/readBtn";
 import { UpdateButton } from "../components/admin/updateBtn";
 import { CreateButton } from "../components/admin/createBtn";
 import { DeleteButton } from "../components/admin/deleteBtn";
+
+// Always read the latest images from the database.
+export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
   const images = await prisma.galleryImage.findMany({
@@ -18,9 +20,16 @@ export default async function AdminDashboard() {
       <div className="max-w-4xl mx-auto ">
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-          <Link href="/" className="text-zinc-400 hover:text-white underline">
+          <div className="flex items-center gap-6">
+            <Link href="/" className="text-zinc-400 hover:text-white underline">
             Main page
           </Link>
+            <form action={logout}>
+              <button type="submit" className="text-zinc-400 hover:text-white underline">
+                Log out
+              </button>
+            </form>
+          </div>
         </div>
 
         <CreateButton />
@@ -41,8 +50,8 @@ export default async function AdminDashboard() {
                 <p className="text-sm">ID: {img.id}</p>
               </div>
               <span className="absolute top-1 left-0 right-0 px-2 flex  justify-between items-start w-full">
-                <DeleteButton id={img.id} url={img.imageUrl} />
-                <UpdateButton id={img.id} oldUrl={img.imageUrl} />
+                <DeleteButton id={img.id} />
+                <UpdateButton id={img.id} />
                 <ReadButton id={img.id} url={img.imageUrl} />
               </span>
             </div>

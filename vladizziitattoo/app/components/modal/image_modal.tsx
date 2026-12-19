@@ -9,6 +9,7 @@ interface Props {
 
 export const Image_Modal: React.FC<Props> = ({ image, onClose }) => {
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -18,7 +19,7 @@ export const Image_Modal: React.FC<Props> = ({ image, onClose }) => {
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [onClose]);
