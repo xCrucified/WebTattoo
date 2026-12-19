@@ -17,9 +17,16 @@ const LOCK_MS = 15 * 60 * 1000;
 const FAIL_DELAY_MS = 1500;
 const failures = new Map<string, { count: number; first: number }>();
 
+// Identify the caller by an address the visitor can't fake. On Vercel,
+// x-real-ip is set by Vercel's edge from the actual connection. As a fallback,
+// use the LAST X-Forwarded-For entry (added by the proxy closest to us); the
+// first entries can be supplied by the caller and would let them dodge the lockout.
 async function clientKey() {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
+  const realIp = h.get("x-real-ip")?.trim();
+  if (realIp) return realIp;
+  const forwarded = h.get("x-forwarded-for")?.split(",").map((part) => part.trim()).filter(Boolean);
+  return forwarded?.at(-1) || "unknown";
 }
 
 function isLocked(key: string) {
