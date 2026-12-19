@@ -120,9 +120,10 @@ export const Main: React.FC<Props> = ({ className, images = [] }) => {
               <hr className="w-40 opacity-40 hidden sm:block" />
               <Image
                 src={"/main_img/mouse.svg"}
+                loading="eager"
                 alt=""
                 width={25}
-                height={20}
+                height={25}
                 className="animate-bounce translate-y-1"
               />
               <hr className="w-40 opacity-40 hidden sm:block" />
@@ -243,7 +244,7 @@ export const Main: React.FC<Props> = ({ className, images = [] }) => {
                       max-xl:w-[65%] max-xl:mt-10"
             >
               <img
-                src={"./main_img/photo_5355173969113325595_x.jpg"}
+                src="/main_img/photo_5355173969113325595_x.jpg"
                 alt="Profile"
                 className="w-full h-full object-fill"
               />
@@ -256,7 +257,7 @@ export const Main: React.FC<Props> = ({ className, images = [] }) => {
               <img
                 width={24}
                 height={24}
-                src={"./icons/swap-to-works.svg"}
+                src="/icons/swap-to-works.svg"
                 alt="Works"
               />
             </button>

@@ -1,5 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-/* eslint-disable react-hooks/rules-of-hooks */
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -99,22 +97,22 @@ const getNextImages = (current: GalleryImage[], pool: GalleryImage[]): GalleryIm
 };
 
 export default function CyclingGallery({ images }: CyclingGalleryProps) {
-  if (!images || images.length === 0) {
-    return (
-      <div className="flex h-48 w-full items-center justify-center rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
-        <p className="text-sm text-gray-500">No images available in the gallery.</p>
-      </div>
-    );
-  }
+  // All hooks run before any early return (rules of hooks).
+  const [currentImages, setCurrentImages] = useState<GalleryImage[]>(() =>
+    getPaddedPool(images).slice(0, 5),
+  );
 
-  const [currentImages, setCurrentImages] = useState<GalleryImage[]>(() => {
-    return getPaddedPool(images).slice(0, 5);
-  });
+  // Reset the visible set when the images prop changes (render-time reset,
+  // instead of setState inside an effect).
+  const [prevImages, setPrevImages] = useState(images);
+  if (images !== prevImages) {
+    setPrevImages(images);
+    setCurrentImages(getPaddedPool(images).slice(0, 5));
+  }
 
   const imagesRef = useRef(images);
   useEffect(() => {
     imagesRef.current = images;
-    setCurrentImages(getPaddedPool(images).slice(0, 5));
   }, [images]);
 
   useEffect(() => {
@@ -124,6 +122,14 @@ export default function CyclingGallery({ images }: CyclingGalleryProps) {
 
     return () => clearInterval(interval);
   }, []);
+
+  if (images.length === 0) {
+    return (
+      <div className="flex h-48 w-full items-center justify-center rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
+        <p className="text-sm text-gray-500">No images available in the gallery.</p>
+      </div>
+    );
+  }
 
   return (
     <div className={"relative w-full overflow-hidden"}>

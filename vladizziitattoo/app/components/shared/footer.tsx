@@ -3,6 +3,7 @@
 import { cn } from "@/lib/utils";
 import React from "react";
 import { Button } from "../ui/button";
+import { BACKGROUND_VIDEO_URL } from "../ui/background";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -63,7 +64,7 @@ export const Footer: React.FC<Props> = ({ className }) => {
         muted
         playsInline
       >
-        <source src="/bg3.mp4" type="video/mp4" />
+        <source src={BACKGROUND_VIDEO_URL} type="video/mp4" />
       </video>
 
       {/* Overlay */}
