@@ -1,20 +1,40 @@
-'use server';
+"use server";
 
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import {
+  ADMIN_COOKIE,
+  ADMIN_COOKIE_MAX_AGE,
+  expectedSessionToken,
+  safeEqual,
+} from "@/lib/auth";
 
 export async function login(formData: FormData) {
-  const password = formData.get('password');
+  const password = formData.get("password");
   const correctPassword = process.env.ADMIN_PASSWORD;
+  const token = await expectedSessionToken();
 
-  if (password === correctPassword) {
-    (await cookies()).set('admin-auth', 'true', {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24 * 30,
-    });
-    redirect('/admin');
+  if (
+    typeof password !== "string" ||
+    !correctPassword ||
+    !token ||
+    !safeEqual(password, correctPassword)
+  ) {
+    redirect("/admin/login?error=1");
   }
 
-  throw new Error('Wrong password'); 
+  (await cookies()).set(ADMIN_COOKIE, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: ADMIN_COOKIE_MAX_AGE,
+  });
+  redirect("/admin");
 }
+
+export async function logout() {
+  (await cookies()).delete(ADMIN_COOKIE);
+  redirect("/admin/login");
+}
+

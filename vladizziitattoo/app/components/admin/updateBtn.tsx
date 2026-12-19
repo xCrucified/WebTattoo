@@ -6,10 +6,9 @@ import { cn } from "@/lib/utils";
 
 interface Props {
   id: number;
-  oldUrl: string;
   className?: string;
 }
-export const UpdateButton: React.FC<Props> = ({ className, id, oldUrl }) => {
+export const UpdateButton: React.FC<Props> = ({ className, id }) => {
   const [loading, setLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -22,7 +21,7 @@ export const UpdateButton: React.FC<Props> = ({ className, id, oldUrl }) => {
     formData.append("image", file);
 
     try {
-      await updateGalleryImage(id, oldUrl, formData);
+      await updateGalleryImage(id, formData);
     } catch (error) {
       alert("Error occurred while updating image: " + (error as Error).message);
     } finally {
