@@ -5,6 +5,7 @@
 // glowing outline buttons.
 
 import React from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -166,12 +167,12 @@ export function SectionImage({
   if (!src) return null;
   return (
     <div className={cn("relative overflow-hidden rounded-[20px] bg-[#0d0d0d]", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Image
         src={src}
         alt={alt}
-        loading="lazy"
-        className="h-full w-full object-cover grayscale transition duration-500 hover:scale-105 hover:grayscale-0"
+        fill
+        sizes="(min-width: 1024px) 50vw, 100vw"
+        className="object-cover grayscale transition duration-500 hover:scale-105 hover:grayscale-0"
       />
     </div>
   );

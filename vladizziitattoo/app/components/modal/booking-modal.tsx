@@ -441,7 +441,17 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
               {sending && <Loader2 className="h-5 w-5 animate-spin" />}
               {step === 2 ? (sending ? "Sending…" : "Send request") : "Continue"}
             </button>
-          ) : (
+          ) : null}
+          {step === 2 && (
+            <p className="mt-3 text-center text-xs font-light text-white/45">
+              By sending, you agree to our{" "}
+              <a href="/privacy-policy" target="_blank" className="underline underline-offset-2 hover:text-white">
+                Privacy Policy
+              </a>
+              .
+            </p>
+          )}
+          {step < 3 ? null : (
             <button
               type="button"
               onClick={onClose}

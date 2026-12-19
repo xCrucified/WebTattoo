@@ -124,6 +124,9 @@ export const Header: React.FC<Props> = ({ className }) => {
     setIsModalOpen((prev) => !prev);
   };
 
+  // The admin panel has its own top bar; the public menu only gets in the way there.
+  if (pathname.startsWith("/admin")) return null;
+
   return (
     <>
       <AdCarousel className="absolute top-0 z-10" />

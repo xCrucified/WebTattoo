@@ -21,7 +21,11 @@ export default async function LoginPage({
             autoFocus
             className="w-full p-3 rounded bg-zinc-800 text-white outline-none focus:ring-2 focus:ring-zinc-600"
           />
-          {error && <p className="text-sm text-red-400">Wrong password. Try again.</p>}
+          {error && (
+            <p className="text-sm text-red-400">
+              {error === "locked" ? "Too many wrong attempts. Try again in 15 minutes." : "Wrong password. Try again."}
+            </p>
+          )}
           <button
             type="submit"
             className="w-full p-3 bg-white text-black font-semibold rounded hover:bg-zinc-200 transition-colors"
