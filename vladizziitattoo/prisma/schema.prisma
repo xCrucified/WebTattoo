@@ -22,3 +22,24 @@ model GalleryImage {
 
   createdAt DateTime @default(now())
 }
+// Booking requests sent from the website's "Book" / "Schedule" calendar.
+model Booking {
+  id        Int      @id @default(autoincrement())
+  /// Requested day (no time; the slot below says when)
+  date      DateTime @db.Date
+  /// "morning" | "afternoon" | "evening" | "any"
+  timeSlot  String
+  name      String
+  /// Phone, Instagram or email, as the client typed it
+  contact   String
+  idea      String
+  placement String?
+  /// "small" | "medium" | "large" | "unsure"
+  size      String?
+  /// "pending" | "confirmed" | "cancelled"
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+
+  @@index([date])
+  @@index([status])
+}

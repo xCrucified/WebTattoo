@@ -6,8 +6,9 @@ import { ReadButton } from "../components/admin/readBtn";
 import { UpdateButton } from "../components/admin/updateBtn";
 import { CreateButton } from "../components/admin/createBtn";
 import { DeleteButton } from "../components/admin/deleteBtn";
+import { BookingList } from "../components/admin/bookingList";
 
-// Always read the latest images from the database.
+// Always read the latest bookings and images from the database.
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
@@ -16,7 +17,7 @@ export default async function AdminDashboard() {
   });
 
   return (
-    <div className="min-h-screen bg-black text-white p-10 mt-20">
+    <div className="min-h-screen bg-black text-white px-4 py-10 sm:p-10 mt-20">
       <div className="max-w-4xl mx-auto ">
         <div className="flex justify-between items-center mb-10">
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
@@ -31,6 +32,8 @@ export default async function AdminDashboard() {
             </form>
           </div>
         </div>
+
+        <BookingList />
 
         <CreateButton />
 
