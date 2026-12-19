@@ -1,7 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CalendarDays, Menu, X } from "lucide-react";
 
 import AdCarousel from "./ad-carousel";
-import { SignUp_Modal } from "../modal/sign-upModal";
+import BookingModal from "../modal/booking-modal";
 import { OPEN_SCHEDULE_EVENT } from "@/lib/schedule";
 
 interface Props {
@@ -31,11 +31,36 @@ const routes: Route[] = [
   { name: "Answers", path: "answers" },
 ];
 
-const scheduleButton =
-  "inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black px-5 py-2 " +
-  "text-[15px] font-light text-white " +
-  "shadow-[0_0_14px_rgba(255,255,255,0.15),inset_0_0_8px_rgba(255,255,255,0.1)] " +
-  "transition duration-300 hover:border-white/50 hover:shadow-[0_0_20px_rgba(255,255,255,0.28),inset_0_0_10px_rgba(255,255,255,0.15)] active:scale-95";
+/** Booking button: glowing outline pill. */
+function BookButton({
+  children,
+  onClick,
+  className,
+  size = "md",
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  className?: string;
+  size?: "sm" | "md";
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={cn(
+        "inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full border border-white/25 bg-black",
+        "font-light text-white",
+        "shadow-[0_0_14px_rgba(255,255,255,0.15),inset_0_0_8px_rgba(255,255,255,0.1)]",
+        "transition duration-300 hover:border-white/50 hover:shadow-[0_0_20px_rgba(255,255,255,0.28),inset_0_0_10px_rgba(255,255,255,0.15)] active:scale-95",
+        size === "sm" ? "min-w-32 px-7 py-1.5 text-sm" : "min-w-36 px-7 py-2 text-[15px]",
+        className,
+      )}
+    >
+      <CalendarDays className="h-4 w-4" />
+      {children}
+    </button>
+  );
+}
 
 /** Which home-page section is currently in the middle of the screen. */
 function useActiveSection(enabled: boolean) {
@@ -91,6 +116,8 @@ export const Header: React.FC<Props> = ({ className }) => {
     window.addEventListener(OPEN_SCHEDULE_EVENT, open);
     return () => window.removeEventListener(OPEN_SCHEDULE_EVENT, open);
   }, []);
+
+  const closeSchedule = useCallback(() => setIsModalOpen(false), []);
 
   const toggleSchedule = () => {
     setIsMenuOpen(false);
@@ -159,17 +186,16 @@ export const Header: React.FC<Props> = ({ className }) => {
           <span aria-hidden="true" className="mx-2 hidden h-6 w-px bg-white/10 lg:block" />
 
           {/* Desktop schedule */}
-          <button type="button" onClick={toggleSchedule} className={cn(scheduleButton, "hidden lg:inline-flex")}>
-            <CalendarDays className="h-4 w-4" />
+          <BookButton onClick={toggleSchedule} className="hidden lg:inline-flex">
             Schedule
-          </button>
+          </BookButton>
 
-          {/* Phone / tablet controls */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <button type="button" onClick={toggleSchedule} className={cn(scheduleButton, "px-4 py-1.5 text-sm")}>
-              <CalendarDays className="h-4 w-4" />
-              Book
-            </button>
+          {/* Phone / tablet: Book sits in the middle (logo and menu button are the same width) */}
+          <BookButton onClick={toggleSchedule} size="sm" className="lg:hidden">
+            Book
+          </BookButton>
+
+          <div className="flex items-center lg:hidden">
             <button
               type="button"
               aria-label={isMenuOpen || isModalOpen ? "Close menu" : "Open menu"}
@@ -224,7 +250,7 @@ export const Header: React.FC<Props> = ({ className }) => {
             </motion.div>
           )}
           {isModalOpen && (
-            <SignUp_Modal className="absolute items-center" onClose={() => setIsModalOpen(false)} />
+            <BookingModal onClose={closeSchedule} />
           )}
         </AnimatePresence>
       </motion.header>
