@@ -19,9 +19,14 @@ export function Gallery({ images }: { images: GalleryImage[] }) {
       {shown.length === 0 ? (
         <p className="py-20 text-center text-lg font-light text-white/50">New works are coming soon.</p>
       ) : (
-        <div className="columns-1 gap-3 sm:columns-2 lg:columns-3 [&>*]:mb-3">
+        <div className="columns-1 gap-3 sm:columns-3 [&>*]:mb-3">
           {shown.map((img, index) => (
-            <Reveal key={img.id} delay={(index % 3) * 0.08} className="break-inside-avoid">
+            <Reveal
+              key={img.id}
+              delay={(index % 3) * 0.08}
+              // Tablets and phones show only the first 3 photos.
+              className={cn("break-inside-avoid", index >= 3 && "hidden lg:block")}
+            >
               <button
                 type="button"
                 onClick={() => setSelected(img)}
