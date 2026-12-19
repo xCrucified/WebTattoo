@@ -119,11 +119,26 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
   return { ok: true };
 }
 
-export async function setBookingStatus(id: number, status: BookingStatus) {
+export async function setBookingStatus(id: number, status: BookingStatus): Promise<BookingResult> {
   await requireAdmin();
   if (!BOOKING_STATUSES.includes(status)) throw new Error("Invalid status");
+
+  // One confirmed session per day: refuse to confirm a second booking on a booked day.
+  if (status === "confirmed") {
+    const booking = await prisma.booking.findUnique({ where: { id }, select: { date: true } });
+    if (!booking) return { ok: false, error: "Booking not found." };
+    const clash = await prisma.booking.findFirst({
+      where: { date: booking.date, status: "confirmed", id: { not: id } },
+      select: { name: true },
+    });
+    if (clash) {
+      return { ok: false, error: `Another booking (${clash.name}) is already confirmed for that day. Cancel it first.` };
+    }
+  }
+
   await prisma.booking.update({ where: { id }, data: { status } });
   revalidatePath("/admin");
+  return { ok: true };
 }
 
 export async function deleteBooking(id: number) {
