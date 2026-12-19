@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import React from "react";
 import { Button } from "../ui/button";
 import { BACKGROUND_VIDEO_URL } from "../ui/background";
+import { openSchedule } from "@/lib/schedule";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -121,8 +122,8 @@ export const Footer: React.FC<Props> = ({ className }) => {
           </h2>
 
           {/* CTA */}
-          <Link href="/booking">
-            <Button
+          <Button
+            onClick={openSchedule}
               className="
                 h-16 w-64 rounded-3xl
                 text-lg font-medium text-white
@@ -134,7 +135,6 @@ export const Footer: React.FC<Props> = ({ className }) => {
             >
               Make an appointment
             </Button>
-          </Link>
 
           {/* Socials */}
           <div className="flex items-center gap-5">
