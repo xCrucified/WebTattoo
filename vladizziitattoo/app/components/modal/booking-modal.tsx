@@ -4,23 +4,27 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { DayPicker } from "react-day-picker";
+import { enGB, pl, uk } from "react-day-picker/locale";
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Loader2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { createBooking, getBookedDates } from "@/app/actions/booking";
+import { LOCALE_INFO, fill, type Locale } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 import {
   BOOKING_WINDOW_DAYS,
   LIMITS,
   SIZES,
   TIME_SLOTS,
   fromDateKey,
-  labelFor,
   toDateKey,
   type TattooSize,
   type TimeSlot,
 } from "@/lib/booking";
 
 type Step = 0 | 1 | 2 | 3; // date, time, details, done
-const STEP_TITLES = ["Pick a date", "Pick a time", "Your details", "Request sent"];
+
+/** Month and weekday names for the calendar. */
+const CALENDAR_LOCALES = { pl, en: enGB, uk };
 
 const fieldClass =
   "w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-base font-light text-white " +
@@ -55,12 +59,19 @@ function Chip({
   );
 }
 
-function formatLongDate(key: string) {
-  return fromDateKey(key).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+function formatLongDate(key: string, locale: Locale) {
+  const text = fromDateKey(key).toLocaleDateString(LOCALE_INFO[locale].dateLocale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 // Only rendered after a click in the browser, so document.body is available.
 export function BookingModal({ onClose }: { onClose: () => void }) {
+  const { locale, t: dictionary, href } = useI18n();
+  const t = dictionary.booking;
   const [step, setStep] = useState<Step>(0);
   const [date, setDate] = useState<Date | undefined>();
   const [timeSlot, setTimeSlot] = useState<TimeSlot | null>(null);
@@ -111,6 +122,9 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
 
   const booked = useMemo(() => bookedDates.map(fromDateKey), [bookedDates]);
   const dateKey = date ? toDateKey(date) : null;
+  const dateText = dateKey ? formatLongDate(dateKey, locale) : "";
+  const [thanksBefore, thanksAfter] = fill(t.thanks, { name: name.trim().split(" ")[0] }).split("{contact}");
+  const [noticeBefore, noticeAfter] = t.privacyNotice.split("{link}");
 
   const detailsValid = name.trim().length >= 2 && contact.trim().length >= 3 && idea.trim().length >= 5;
   const canContinue = (step === 0 && !!date) || (step === 1 && !!timeSlot) || (step === 2 && detailsValid);
@@ -133,10 +147,10 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
       if (result.ok) {
         setStep(3);
       } else {
-        setError(result.error);
+        setError(t.errors[result.code]);
       }
     } catch {
-      setError("Couldn't send your request. Check your connection and try again.");
+      setError(t.errors.network);
     } finally {
       setSending(false);
     }
@@ -192,22 +206,22 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={back}
-              aria-label="Back"
+              aria-label={t.back}
               className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/5 hover:text-white"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
           ) : null}
           <div className="min-w-0 flex-1">
-            {step < 3 && <p className="text-sm font-light text-white/50">Step {step + 1} of 3</p>}
+            {step < 3 && <p className="text-sm font-light text-white/50">{fill(t.stepOf, { n: step + 1 })}</p>}
             <h2 id="booking-title" className="truncate text-2xl font-light">
-              {STEP_TITLES[step]}
+              {t.steps[step]}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={dictionary.common.close}
             className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-white/80 transition hover:bg-white/5 hover:text-white"
           >
             <X className="h-5 w-5" />
@@ -240,6 +254,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                 <div className="flex flex-col gap-3">
                   <DayPicker
                     mode="single"
+                    locale={CALENDAR_LOCALES[locale]}
                     selected={date}
                     onSelect={setDate}
                     weekStartsOn={1}
@@ -256,7 +271,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                       months: "relative w-full",
                       month: "w-full",
                       month_caption: "flex h-11 items-center justify-center",
-                      caption_label: "text-lg font-light",
+                      caption_label: "text-lg font-light capitalize",
                       nav: "absolute inset-x-0 top-0 flex h-11 items-center justify-between",
                       button_previous:
                         "flex h-11 w-11 items-center justify-center rounded-full text-white transition hover:bg-white/10 disabled:opacity-25",
@@ -278,7 +293,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                     }}
                   />
                   <p className="text-center text-sm font-light text-white/45">
-                    {date ? formatLongDate(toDateKey(date)) : "Open days up to 3 months ahead. Greyed-out days aren't available."}
+                    {dateText || t.dateHint}
                   </p>
                 </div>
               )}
@@ -286,7 +301,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
               {step === 1 && (
                 <div className="flex flex-col gap-4">
                   <p className="font-light text-white/60">
-                    {dateKey && formatLongDate(dateKey)}: what time suits you best?
+                    {fill(t.timeQuestion, { date: dateText })}
                   </p>
                   <div className="grid grid-cols-2 gap-3">
                     {TIME_SLOTS.map((slot) => (
@@ -296,11 +311,11 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                         onClick={() => setTimeSlot(slot.value)}
                         className="py-5"
                       >
-                        {slot.label}
+                        {t.slots[slot.value]}
                       </Chip>
                     ))}
                   </div>
-                  <p className="text-sm font-light text-white/45">Vlada will confirm the exact hour with you.</p>
+                  <p className="text-sm font-light text-white/45">{t.timeHint}</p>
                 </div>
               )}
 
@@ -313,7 +328,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                   }}
                 >
                   <label className="flex flex-col gap-2">
-                    <span className="text-sm font-light text-white/60">Your name *</span>
+                    <span className="text-sm font-light text-white/60">{t.name}</span>
                     <input
                       className={fieldClass}
                       value={name}
@@ -321,12 +336,12 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                       maxLength={LIMITS.name}
                       autoComplete="name"
                       enterKeyHint="next"
-                      placeholder="Name"
+                      placeholder={t.namePlaceholder}
                       required
                     />
                   </label>
                   <label className="flex flex-col gap-2">
-                    <span className="text-sm font-light text-white/60">Phone, Instagram or email *</span>
+                    <span className="text-sm font-light text-white/60">{t.contact}</span>
                     <input
                       className={fieldClass}
                       value={contact}
@@ -334,34 +349,34 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                       maxLength={LIMITS.contact}
                       autoComplete="tel"
                       enterKeyHint="next"
-                      placeholder="Phone number or @instagram"
+                      placeholder={t.contactPlaceholder}
                       required
                     />
                   </label>
                   <label className="flex flex-col gap-2">
-                    <span className="text-sm font-light text-white/60">Your tattoo idea *</span>
+                    <span className="text-sm font-light text-white/60">{t.idea}</span>
                     <textarea
                       className={cn(fieldClass, "min-h-28 resize-none")}
                       value={idea}
                       onChange={(e) => setIdea(e.target.value)}
                       maxLength={LIMITS.idea}
-                      placeholder="Style, motif, references, anything that helps"
+                      placeholder={t.ideaPlaceholder}
                       required
                     />
                   </label>
                   <label className="flex flex-col gap-2">
-                    <span className="text-sm font-light text-white/60">Placement</span>
+                    <span className="text-sm font-light text-white/60">{t.placement}</span>
                     <input
                       className={fieldClass}
                       value={placement}
                       onChange={(e) => setPlacement(e.target.value)}
                       maxLength={LIMITS.placement}
                       enterKeyHint="done"
-                      placeholder="e.g. forearm, shoulder"
+                      placeholder={t.placementPlaceholder}
                     />
                   </label>
                   <div className="flex flex-col gap-2">
-                    <span className="text-sm font-light text-white/60">Size</span>
+                    <span className="text-sm font-light text-white/60">{t.size}</span>
                     <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                       {SIZES.map((s) => (
                         <Chip
@@ -370,7 +385,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                           onClick={() => setSize(size === s.value ? null : s.value)}
                           className="px-2 py-3 text-sm"
                         >
-                          {s.label}
+                          {t.sizes[s.value]}
                         </Chip>
                       ))}
                     </div>
@@ -396,22 +411,23 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
                     <Check className="h-8 w-8" />
                   </span>
                   <p className="max-w-sm text-lg font-light text-white/80">
-                    Thanks, {name.trim().split(" ")[0]}! Vlada will contact you at{" "}
-                    <span className="text-white">{contact.trim()}</span> to confirm your session.
+                    {thanksBefore}
+                    <span className="text-white">{contact.trim()}</span>
+                    {thanksAfter}
                   </p>
                   <div className="w-full rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left text-sm font-light text-white/70">
                     <p>
-                      <span className="text-white/45">Date: </span>
-                      {dateKey && formatLongDate(dateKey)}
+                      <span className="text-white/45">{t.summaryDate}</span>
+                      {dateText}
                     </p>
                     <p>
-                      <span className="text-white/45">Time: </span>
-                      {labelFor(TIME_SLOTS, timeSlot)}
+                      <span className="text-white/45">{t.summaryTime}</span>
+                      {timeSlot && t.slots[timeSlot]}
                     </p>
                     {size && (
                       <p>
-                        <span className="text-white/45">Size: </span>
-                        {labelFor(SIZES, size)}
+                        <span className="text-white/45">{t.summarySize}</span>
+                        {t.sizes[size]}
                       </p>
                     )}
                   </div>
@@ -439,16 +455,16 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
               "
             >
               {sending && <Loader2 className="h-5 w-5 animate-spin" />}
-              {step === 2 ? (sending ? "Sending…" : "Send request") : "Continue"}
+              {step === 2 ? (sending ? t.sending : t.send) : t.continue}
             </button>
           ) : null}
           {step === 2 && (
             <p className="mt-3 text-center text-xs font-light text-white/45">
-              By sending, you agree to our{" "}
-              <a href="/privacy-policy" target="_blank" className="underline underline-offset-2 hover:text-white">
-                Privacy Policy
+              {noticeBefore}
+              <a href={href("/privacy-policy")} target="_blank" className="underline underline-offset-2 hover:text-white">
+                {t.privacyLink}
               </a>
-              .
+              {noticeAfter}
             </p>
           )}
           {step < 3 ? null : (
@@ -457,7 +473,7 @@ export function BookingModal({ onClose }: { onClose: () => void }) {
               onClick={onClose}
               className="flex h-14 w-full items-center justify-center rounded-2xl bg-white text-base font-normal text-black transition active:scale-[0.99]"
             >
-              Done
+              {t.done}
             </button>
           )}
         </div>

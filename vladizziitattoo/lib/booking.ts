@@ -21,6 +21,9 @@ export type TimeSlot = (typeof TIME_SLOTS)[number]["value"];
 export type TattooSize = (typeof SIZES)[number]["value"];
 export type BookingStatus = (typeof BOOKING_STATUSES)[number];
 
+/** Why a request was refused. The booking window shows it in the visitor's language. */
+export type BookingErrorCode = "date" | "time" | "name" | "contact" | "idea" | "taken" | "tooMany" | "server";
+
 /** Clients can book from tomorrow up to this many days ahead. */
 export const BOOKING_WINDOW_DAYS = 90;
 

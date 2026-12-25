@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/provider";
 import { openSchedule } from "@/lib/schedule";
 import {
   Divider,
@@ -32,48 +33,13 @@ import {
   panel,
 } from "../ui/section-kit";
 
-const highlights = ["Custom Design", "Cover-ups", "Fine Line", "Lettering", "Flash"];
+// Icons for the texts in the dictionary, in the same order.
+const cardIcons: LucideIcon[] = [PenTool, Repeat, Feather, Zap];
+const styleIconsA: LucideIcon[] = [Type, Shapes, Sparkles, Sun, CircleDot, Feather];
+const styleIconsB: LucideIcon[] = [Brush, Layers, Flower2, Repeat, Zap, PenTool];
 
-const services: { icon: LucideIcon; title: string; text: string }[] = [
-  {
-    icon: PenTool,
-    title: "Custom Tattoo Design",
-    text: "A one-of-a-kind design drawn from your idea, story and references, sized and shaped to fit your body and placement.",
-  },
-  {
-    icon: Repeat,
-    title: "Cover-ups & Reworks",
-    text: "Reworking or covering an old tattoo with a new design that hides what you don't love and keeps what you do. On request.",
-  },
-  {
-    icon: Feather,
-    title: "Fine Line & Minimalism",
-    text: "Clean, delicate linework and small pieces where every line matters: perfect for first tattoos and subtle placements.",
-  },
-  {
-    icon: Zap,
-    title: "Flash Designs",
-    text: "Ready-to-ink concepts you can claim as they are. A faster way to get a unique piece without a long design phase.",
-  },
-];
-
-// Styles shown in the moving tag rows.
-const stylesRowA: { icon: LucideIcon; label: string }[] = [
-  { icon: Type, label: "Lettering" },
-  { icon: Shapes, label: "Geometric" },
-  { icon: Sparkles, label: "Neotribal" },
-  { icon: Sun, label: "Japanese Style" },
-  { icon: CircleDot, label: "Dotwork" },
-  { icon: Feather, label: "Fine Line" },
-];
-const stylesRowB: { icon: LucideIcon; label: string }[] = [
-  { icon: Brush, label: "Color Tattooing" },
-  { icon: Layers, label: "Surrealism" },
-  { icon: Flower2, label: "Minimalist" },
-  { icon: Repeat, label: "Cover-ups" },
-  { icon: Zap, label: "Flash Designs" },
-  { icon: PenTool, label: "Custom Design" },
-];
+const withIcons = (labels: string[], icons: LucideIcon[]) =>
+  labels.map((label, i) => ({ label, icon: icons[i % icons.length] }));
 
 function Marquee({
   items,
@@ -103,47 +69,49 @@ function Marquee({
 }
 
 export function Services({ image }: { image?: GalleryImage }) {
+  const { t } = useI18n();
+
   return (
     <Section id="services">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <Reveal className="flex flex-col gap-6">
-          <SectionBadge>Tattoo services</SectionBadge>
-          <SectionTitle>Services</SectionTitle>
-          <SectionLead>
-            From the first sketch to full healing: custom tattoos designed around your story, your body and your
-            style.
-          </SectionLead>
-          <TagList items={highlights} />
+          <SectionBadge>{t.services.badge}</SectionBadge>
+          <SectionTitle>{t.services.title}</SectionTitle>
+          <SectionLead>{t.services.lead}</SectionLead>
+          <TagList items={t.services.highlights} />
           <Divider />
           <div className="flex flex-col gap-3 sm:flex-row">
-            <GlowButton onClick={openSchedule}>Book a Session</GlowButton>
-            <GlowButton href="#gallery">See Works</GlowButton>
+            <GlowButton onClick={openSchedule}>{t.common.bookSession}</GlowButton>
+            <GlowButton href="#gallery">{t.common.seeWorks}</GlowButton>
           </div>
         </Reveal>
 
         <Reveal delay={0.1}>
-          <SectionImage src={image?.imageUrl} alt="Tattoo by Vlada" className="aspect-[4/3] w-full" />
+          <SectionImage src={image?.imageUrl} alt={t.common.tattooAlt} className="aspect-[4/3] w-full" />
         </Reveal>
       </div>
 
       <div className="mt-12 grid gap-5 md:mt-16 md:grid-cols-2">
-        {services.map(({ icon: Icon, title, text }, index) => (
-          <Reveal key={title} delay={(index % 2) * 0.08} className="h-full">
-            <div className={cn(panel, "flex h-full flex-col gap-4 rounded-[20px] p-6 sm:p-8")}>
-              <div className="flex items-center gap-3">
-                <Icon className="h-6 w-6 text-white" />
-                <h3 className="text-xl font-normal text-white sm:text-2xl">{title}</h3>
+        {t.services.cards.map(({ title, text }, index) => {
+          const Icon = cardIcons[index % cardIcons.length];
+          return (
+            <Reveal key={title} delay={(index % 2) * 0.08} className="h-full">
+              <div className={cn(panel, "flex h-full flex-col gap-4 rounded-[20px] p-6 sm:p-8")}>
+                <div className="flex items-center gap-3">
+                  <Icon className="h-6 w-6 text-white" />
+                  <h3 className="text-xl font-normal text-white sm:text-2xl">{title}</h3>
+                </div>
+                <Divider />
+                <p className="text-base font-light leading-relaxed text-white/60">{text}</p>
               </div>
-              <Divider />
-              <p className="text-base font-light leading-relaxed text-white/60">{text}</p>
-            </div>
-          </Reveal>
-        ))}
+            </Reveal>
+          );
+        })}
       </div>
 
       <div className="mt-12 flex flex-col gap-3 md:mt-16">
-        <Marquee items={stylesRowA} />
-        <Marquee items={stylesRowB} reverse />
+        <Marquee items={withIcons(t.services.stylesA, styleIconsA)} />
+        <Marquee items={withIcons(t.services.stylesB, styleIconsB)} reverse />
       </div>
     </Section>
   );

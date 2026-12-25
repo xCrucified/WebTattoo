@@ -10,6 +10,7 @@ import {
   LIMITS,
   SIZES,
   TIME_SLOTS,
+  type BookingErrorCode,
   type BookingStatus,
 } from "@/lib/booking";
 
@@ -27,6 +28,7 @@ export interface BookingInput {
 }
 
 export type BookingResult = { ok: true } | { ok: false; error: string };
+export type CreateBookingResult = { ok: true } | { ok: false; code: BookingErrorCode };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -55,7 +57,7 @@ export async function getBookedDates(): Promise<string[]> {
   return [...new Set(bookings.map((b) => b.date.toISOString().slice(0, 10)))];
 }
 
-export async function createBooking(input: BookingInput): Promise<BookingResult> {
+export async function createBooking(input: BookingInput): Promise<CreateBookingResult> {
   // Bots fill every field; pretend it worked and store nothing.
   if (input.website) return { ok: true };
 
@@ -64,11 +66,11 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
   const earliest = todayUtc();
   const latest = new Date(earliest.getTime() + (BOOKING_WINDOW_DAYS + 1) * DAY_MS);
   if (!date || date < earliest || date > latest) {
-    return { ok: false, error: "Please pick a date from the calendar." };
+    return { ok: false, code: "date" };
   }
 
   if (!TIME_SLOTS.some((slot) => slot.value === input.timeSlot)) {
-    return { ok: false, error: "Please pick a time of day." };
+    return { ok: false, code: "time" };
   }
 
   const name = clean(input.name, LIMITS.name);
@@ -77,19 +79,19 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
   const placement = clean(input.placement, LIMITS.placement) || null;
   const size = SIZES.some((s) => s.value === input.size) ? input.size! : null;
 
-  if (name.length < 2) return { ok: false, error: "Please enter your name." };
-  if (contact.length < 3) return { ok: false, error: "Please add a phone number, Instagram or email." };
-  if (idea.length < 5) return { ok: false, error: "Please describe your tattoo idea in a few words." };
+  if (name.length < 2) return { ok: false, code: "name" };
+  if (contact.length < 3) return { ok: false, code: "contact" };
+  if (idea.length < 5) return { ok: false, code: "idea" };
 
   const booked = await prisma.booking.findFirst({ where: { date, status: "confirmed" }, select: { id: true } });
   if (booked) {
-    return { ok: false, error: "Sorry, that day was just booked. Please pick another date." };
+    return { ok: false, code: "taken" };
   }
 
   // Light spam guard: at most 3 open requests from the same contact.
   const openFromContact = await prisma.booking.count({ where: { contact, status: "pending" } });
   if (openFromContact >= 3) {
-    return { ok: false, error: "You already have open requests. Vlada will contact you soon." };
+    return { ok: false, code: "tooMany" };
   }
 
   let saved;
@@ -99,7 +101,7 @@ export async function createBooking(input: BookingInput): Promise<BookingResult>
     });
   } catch (error) {
     console.error("Could not save booking", error);
-    return { ok: false, error: "Something went wrong. Please try again in a moment." };
+    return { ok: false, code: "server" };
   }
 
   // Tell Vlada by email. Never fails the booking: it's already saved and

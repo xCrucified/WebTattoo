@@ -27,7 +27,8 @@ function checkImageFile(formData: FormData): File | string {
 }
 
 function revalidateGallery() {
-  revalidatePath("/");
+  // The home page in every language.
+  revalidatePath("/[lang]", "page");
   revalidatePath("/admin");
 }
 

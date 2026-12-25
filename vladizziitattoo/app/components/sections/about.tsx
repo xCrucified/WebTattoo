@@ -2,6 +2,7 @@
 
 import React from "react";
 import { ArrowDown } from "lucide-react";
+import { useI18n } from "@/lib/i18n/provider";
 import CyclingGallery from "../ui/carouselCard";
 import {
   Divider,
@@ -14,42 +15,22 @@ import {
   TagList,
 } from "../ui/section-kit";
 
-const aboutText =
-  "Hi, I'm Vlada! I craft custom, meaningful tattoos with strict attention to detail. Working in a sterile, welcoming environment, I provide a personalized experience from initial design to complete aftercare. Let's bring your vision to life.";
-
-const skills = [
-  "Tattoo Design",
-  "Color Tattooing",
-  "Lettering",
-  "Cover-ups",
-  "Geometric Tattoos",
-  "Neotribal Tattoos",
-  "Japanese Style",
-  "Minimalist Tattoos",
-  "Dotwork",
-  "Surrealism",
-];
-
-const workflow = [
-  ["Tattoo Artist", "Tatooruffka Studio", "Currently"],
-  ["Cover-ups", "Reworking old tattoos", "On Request"],
-  ["Flash Designs", "Ready-to-ink Concepts", "Available"],
-];
-
 const PROFILE_PHOTO = "/main_img/photo_5355173969113325595_x.jpg";
 
 export function About({ images }: { images: GalleryImage[] }) {
+  const { t } = useI18n();
+
   return (
     <Section id="about">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <Reveal className="flex flex-col gap-6">
-          <SectionTitle>Meet Vlada</SectionTitle>
-          <SectionLead className="text-base md:text-lg">{aboutText}</SectionLead>
+          <SectionTitle>{t.about.title}</SectionTitle>
+          <SectionLead className="text-base md:text-lg">{t.about.text}</SectionLead>
           <Divider />
-          <TagList items={skills} />
+          <TagList items={t.about.skills} />
           <Divider />
           <div className="flex flex-col">
-            {workflow.map(([role, place, when]) => (
+            {t.about.workflow.map(([role, place, when]) => (
               <div
                 key={role}
                 className="grid grid-cols-[1fr_1.3fr_auto] items-center gap-3 border-b border-white/5 py-4 text-sm font-light text-white/65 last:border-b-0 sm:text-base"
@@ -65,7 +46,7 @@ export function About({ images }: { images: GalleryImage[] }) {
         <Reveal delay={0.1}>
           <SectionImage
             src={PROFILE_PHOTO}
-            alt="Vlada, tattoo artist"
+            alt={t.meta.photoAlt}
             className="mx-auto aspect-[4/5] w-full max-w-md lg:max-w-none"
           />
         </Reveal>
@@ -74,7 +55,7 @@ export function About({ images }: { images: GalleryImage[] }) {
       {/* Recent works */}
       <div className="mt-16 flex flex-col gap-8 md:mt-24">
         <div className="flex items-center gap-3 border-b border-white/10 pb-5">
-          <h3 className="text-2xl font-light text-white md:text-3xl">Recent Works</h3>
+          <h3 className="text-2xl font-light text-white md:text-3xl">{t.about.recentWorks}</h3>
           <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/40">
             <ArrowDown className="h-4 w-4" />
           </span>
