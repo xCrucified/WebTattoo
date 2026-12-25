@@ -1,13 +1,16 @@
 "use client";
 import { cn } from "@/lib/utils";
 import React from "react";
-import { Button } from "../components/ui/button";
-import Image from "next/image";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import { useI18n } from "@/lib/i18n/provider";
+
 interface Props {
   className?: string;
 }
 
 export const PrivacyPolicy: React.FC<Props> = ({ className }) => {
+  const { t, href } = useI18n();
   const [isSmall, setIsSmall] = React.useState(false);
 
   React.useEffect(() => {
@@ -17,27 +20,15 @@ export const PrivacyPolicy: React.FC<Props> = ({ className }) => {
     return () => window.removeEventListener("resize", checkSize);
   }, []);
 
-  const text = `We respect your privacy. Any personal information you provide through
-  this website, such as your name, email address, phone number, social
-  media contact, or booking details, is used only to respond to your
-  inquiries, schedule and manage appointments, prepare tattoo designs,
-  and improve our services. We do not sell, rent, or share your personal
-  data with third parties, except when required by law or when necessary
-  to operate this website (for example, secure hosting or appointment
-  tools). Your information is stored securely and retained only for as
-  long as necessary to provide our services and meet legal or business
-  requirements. You have the right to request access to your personal
-  data, ask for corrections, or request deletion at any time by
-  contacting us. This website may use cookies or basic analytics tools
-  to understand how visitors use the site and to improve user
-  experience. By using this website, you agree to the collection and use
-  of your information as described in this policy.`;
-
-  const sentences = text.split(".").filter((s) => s.trim() !== "");
-
   return (
     <div className={cn(className, "flex mt-25 gap-5 w-full h-full")}>
-      <Button className="absolute left-[4%]" onClick={() => (location.href = ".")}><Image src={"/icons/left.svg"} alt={""} width={24} height={24}></Image></Button>
+      <Link
+        href={href("/")}
+        aria-label={t.privacy.back}
+        className="absolute left-[4%] flex h-10 w-10 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white"
+      >
+        <ArrowLeft className="h-6 w-6" />
+      </Link>
       <div
         className={cn(
           "flex flex-col gap-10 mx-auto w-[70%] text-pretty ",
@@ -52,7 +43,7 @@ export const PrivacyPolicy: React.FC<Props> = ({ className }) => {
               "
           />
           <h1 className={`${!isSmall && "text-5xl"} text-4xl font-light`}>
-            Privacy Policy
+            {t.privacy.title}
           </h1>
         </div>
 
@@ -67,8 +58,8 @@ export const PrivacyPolicy: React.FC<Props> = ({ className }) => {
               isSmall && "text-lg",
             )}
           >
-            {sentences.map((sentence, index) => (
-              <p className="shimmer-text" key={index}>{sentence.trim()}.</p>
+            {t.privacy.paragraphs.map((paragraph, index) => (
+              <p className="shimmer-text" key={index}>{paragraph}</p>
             ))}
           </div>
         </div>

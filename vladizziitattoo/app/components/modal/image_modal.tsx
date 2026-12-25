@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import React, { useEffect } from "react";
+import { useI18n } from "@/lib/i18n/provider";
 
 interface Props {
   className?: string;
@@ -8,6 +9,8 @@ interface Props {
 }
 
 export const Image_Modal: React.FC<Props> = ({ image, onClose }) => {
+  const { t } = useI18n();
+
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -39,6 +42,7 @@ export const Image_Modal: React.FC<Props> = ({ image, onClose }) => {
       >
         <button
           onClick={onClose}
+          aria-label={t.common.close}
           className="absolute -top-12 right-0 text-white/70 hover:text-white text-4xl font-light transition-colors"
         >
           &times;
@@ -46,7 +50,7 @@ export const Image_Modal: React.FC<Props> = ({ image, onClose }) => {
 
         <img
           src={image.imageUrl}
-          alt={`Work ${image.id}`}
+          alt={t.common.tattooAlt}
           className="max-w-full max-h-[85vh] object-contain rounded-xl shadow-2xl"
         />
       </div>

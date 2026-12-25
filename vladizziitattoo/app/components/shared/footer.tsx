@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import React from "react";
 import { Button } from "../ui/button";
 import { BACKGROUND_VIDEO_URL } from "../ui/background";
+import { useI18n } from "@/lib/i18n/provider";
 import { openSchedule } from "@/lib/schedule";
 import Image from "next/image";
 import Link from "next/link";
@@ -49,6 +50,8 @@ const routes: Routes[] = [
 ];
 
 export const Footer: React.FC<Props> = ({ className }) => {
+  const { t, href } = useI18n();
+
   return (
     <footer className={cn("relative overflow-hidden bg-black", className)}>
       <div className="absolute top-0 left-0 w-full h-54 bg-linear-to-t from-0% to-black pointer-events-none z-20" />
@@ -104,7 +107,7 @@ export const Footer: React.FC<Props> = ({ className }) => {
             />
 
             <p className="text-lg font-medium md:text-2xl">
-              Available For Work
+              {t.footer.badge}
             </p>
           </div>
 
@@ -117,8 +120,7 @@ export const Footer: React.FC<Props> = ({ className }) => {
               md:text-5xl
             "
           >
-            Curious about what we can create together? Let’s bring something
-            extraordinary to life.
+            {t.footer.title}
           </h2>
 
           {/* CTA */}
@@ -133,7 +135,7 @@ export const Footer: React.FC<Props> = ({ className }) => {
                 active:ring-white/30
               "
             >
-              Make an appointment
+              {t.footer.cta}
             </Button>
 
           {/* Socials */}
@@ -175,17 +177,17 @@ export const Footer: React.FC<Props> = ({ className }) => {
             md:grid-cols-3
           "
         >
-          <Link href="/privacy-policy">Privacy Policy</Link>
+          <Link href={href("/privacy-policy")}>{t.footer.privacy}</Link>
 
           <a
             href="https://xcrucified.cloud"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Developed by xCrucified
+            {t.footer.developedBy}
           </a>
 
-          <p>All rights reserved © 2026</p>
+          <p>{t.footer.rights}</p>
         </div>
       </div>
     </footer>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import CardImage from "../card_img/card";
+import { useI18n } from "@/lib/i18n/provider";
 
 interface GalleryImage {
   id: number;
@@ -98,6 +99,7 @@ const getNextImages = (current: GalleryImage[], pool: GalleryImage[]): GalleryIm
 
 export default function CyclingGallery({ images }: CyclingGalleryProps) {
   // All hooks run before any early return (rules of hooks).
+  const { t } = useI18n();
   const [currentImages, setCurrentImages] = useState<GalleryImage[]>(() =>
     getPaddedPool(images).slice(0, 5),
   );
@@ -126,7 +128,7 @@ export default function CyclingGallery({ images }: CyclingGalleryProps) {
   if (images.length === 0) {
     return (
       <div className="flex h-48 w-full items-center justify-center rounded-xl border border-dashed border-gray-300 dark:border-gray-700">
-        <p className="text-sm text-gray-500">No images available in the gallery.</p>
+        <p className="text-sm text-gray-500">{t.gallery.recentEmpty}</p>
       </div>
     );
   }
@@ -151,7 +153,7 @@ export default function CyclingGallery({ images }: CyclingGalleryProps) {
               }}
               className={`relative aspect-3/4 w-full overflow-hidden rounded-[20px] shadow-md transition-shadow hover:shadow-lg ${index >= 3 ? "hidden lg:block" : index === 2 ? "hidden sm:block" : ""}`}
             >
-              <CardImage src={image.imageUrl} />
+              <CardImage src={image.imageUrl} alt={t.common.tattooAlt} />
             </motion.div>
           ))}
         </AnimatePresence>

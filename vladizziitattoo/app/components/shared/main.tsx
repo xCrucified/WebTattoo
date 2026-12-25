@@ -5,6 +5,7 @@ import React, { useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 
+import { useI18n } from "@/lib/i18n/provider";
 import { openSchedule } from "@/lib/schedule";
 import Background from "../ui/background";
 import { GalleryImage, GlowButton } from "../ui/section-kit";
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export const Main: React.FC<Props> = ({ className, images = [] }) => {
+  const { t } = useI18n();
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   // Parallax: the hero video moves at half the scroll speed.
@@ -56,33 +58,33 @@ export const Main: React.FC<Props> = ({ className, images = [] }) => {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.33, ease: "easeInOut" }}
-            className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-5 self-center text-center"
+            className="relative z-10 flex w-full max-w-3xl flex-col items-center gap-5 self-center text-center lg:max-w-5xl"
           >
             <div className="inline-flex items-center gap-3 rounded-full border border-white/20 bg-linear-to-r from-neutral-900 to-black px-5 py-3 text-white sm:py-4">
               <div className="h-2 w-2 rounded-full bg-white animate-glow" />
-              <p className="text-sm font-light tracking-wide sm:text-lg lg:text-xl">Vladizzii Tattoo: Your new look.</p>
+              <p className="text-sm font-light tracking-wide sm:text-lg lg:text-xl">{t.hero.badge}</p>
             </div>
 
             <div className="flex flex-col gap-6">
-              <h1 className="text-[44px] font-extralight leading-tight sm:text-6xl md:text-7xl lg:text-8xl">
-                Your story carved in the skin
+              <h1 className="text-balance text-[42px] font-extralight leading-tight sm:text-6xl md:text-7xl lg:text-[84px]">
+                {t.hero.title}
               </h1>
               <p className="text-base font-light text-gray-300 opacity-80 sm:text-lg md:text-xl">
-                From thin lines to large-scale projects. We create art that stays with you forever
+                {t.hero.subtitle}
               </p>
             </div>
 
             <div className="mt-6 flex w-full flex-col items-center justify-center gap-4 sm:mt-8 sm:flex-row">
               <GlowButton onClick={openSchedule} className="w-full max-w-60 sm:w-auto">
-                Book a Session
+                {t.common.bookSession}
               </GlowButton>
               <GlowButton href="#gallery" className="w-full max-w-60 sm:w-auto">
-                See Works
+                {t.common.seeWorks}
               </GlowButton>
             </div>
 
             <div className="mt-8 flex w-full items-center justify-center gap-3 text-sm font-light text-gray-200 opacity-80 sm:mt-10 sm:text-lg">
-              <p className="sm:w-40">Scroll down</p>
+              <p className="sm:w-40">{t.hero.scrollLeft}</p>
               <hr className="hidden w-24 opacity-40 sm:block lg:w-40" />
               <Image
                 src="/main_img/mouse.svg"
@@ -93,7 +95,7 @@ export const Main: React.FC<Props> = ({ className, images = [] }) => {
                 className="translate-y-1 animate-bounce"
               />
               <hr className="hidden w-24 opacity-40 sm:block lg:w-40" />
-              <p className="sm:w-40">to see projects</p>
+              <p className="sm:w-40">{t.hero.scrollRight}</p>
             </div>
           </motion.div>
           <div className="pointer-events-none absolute bottom-0 left-0 z-20 h-84 w-full bg-linear-to-b from-transparent to-black" />

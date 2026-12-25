@@ -25,11 +25,18 @@ Then open http://localhost:3000.
 
 ## Structure
 
-- `app/page.tsx`: home page; loads gallery images from the database
+- `app/[lang]/page.tsx`: home page in every language; loads gallery images from the database
 - `app/admin`: admin panel for uploading, replacing and deleting gallery images
 - `app/actions`: server actions (login and logout, image upload, update and delete)
-- `proxy.ts`: redirects `/admin` to the login page when there is no valid session
+- `proxy.ts`: picks the language from the address and redirects `/admin` to the login page when there is no valid session
 - `lib/auth.ts`: admin session token helpers
 - `lib/notify.ts`: booking request emails (Resend)
 - `app/actions/booking.ts`: booking requests (save, confirm, cancel)
 - `prisma/schema.prisma`: database schema
+
+## Languages
+
+Polish (default, `/`), English (`/en`) and Ukrainian (`/uk`). The visitor's choice is kept in the `site-lang` cookie. The admin panel is in English only.
+
+- Texts: `lib/i18n/dictionaries/pl.ts`, `en.ts`, `uk.ts`. Add a new text to `pl.ts` first; TypeScript then points out where it is missing.
+- Language list and names: `lib/i18n/config.ts`

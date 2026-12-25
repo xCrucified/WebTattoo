@@ -9,27 +9,18 @@ import { motion, AnimatePresence } from "framer-motion";
 import { CalendarDays, Menu, X } from "lucide-react";
 
 import AdCarousel from "./ad-carousel";
+import LanguageSwitcher from "./language-switcher";
 import BookingModal from "../modal/booking-modal";
 import { OPEN_SCHEDULE_EVENT } from "@/lib/schedule";
+import { stripLocale } from "@/lib/i18n/config";
+import { useI18n } from "@/lib/i18n/provider";
 
 interface Props {
   className?: string;
 }
 
-interface Route {
-  name: string;
-  /** id of the section on the home page */
-  path: string;
-}
-
-const routes: Route[] = [
-  { name: "Home", path: "home" },
-  { name: "Gallery", path: "gallery" },
-  { name: "About", path: "about" },
-  { name: "Services", path: "services" },
-  { name: "Testimonials", path: "testimonials" },
-  { name: "Answers", path: "answers" },
-];
+/** Sections of the home page; the id is also the key of its name in the dictionary. */
+const sections = ["home", "gallery", "about", "services", "testimonials", "answers"] as const;
 
 /** Booking button: glowing outline pill. */
 function BookButton({
@@ -52,7 +43,7 @@ function BookButton({
         "font-light text-white",
         "shadow-[0_0_14px_rgba(255,255,255,0.15),inset_0_0_8px_rgba(255,255,255,0.1)]",
         "transition duration-300 hover:border-white/50 hover:shadow-[0_0_20px_rgba(255,255,255,0.28),inset_0_0_10px_rgba(255,255,255,0.15)] active:scale-95",
-        size === "sm" ? "min-w-32 px-7 py-1.5 text-sm" : "min-w-36 px-7 py-2 text-[15px]",
+        size === "sm" ? "min-w-32 px-5 py-1.5 text-sm max-[359px]:min-w-0 max-[359px]:px-3.5" : "min-w-36 px-7 py-2 text-[15px]",
         className,
       )}
     >
@@ -77,8 +68,8 @@ function useActiveSection(enabled: boolean) {
       // A thin band across the middle of the viewport.
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    for (const { path } of routes) {
-      const el = document.getElementById(path);
+    for (const id of sections) {
+      const el = document.getElementById(id);
       if (el) observer.observe(el);
     }
     return () => observer.disconnect();
@@ -90,13 +81,13 @@ function useActiveSection(enabled: boolean) {
 export const Header: React.FC<Props> = ({ className }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const pathname = usePathname();
-  const onHome = pathname === "/";
+  const { t, href } = useI18n();
+  const onHome = stripLocale(usePathname()) === "/";
   const active = useActiveSection(onHome);
 
   // On the home page link to "#section" so the browser just scrolls;
-  // elsewhere go to "/#section", which loads the home page at that section.
-  const sectionHref = (id: string) => (onHome ? `#${id}` : `/#${id}`);
+  // elsewhere go to "/#section" (or "/en#section"), which loads the home page at that section.
+  const sectionHref = (id: string) => (onHome ? `#${id}` : `${href("/")}#${id}`);
 
   // Close the phone menu when the screen becomes wide enough for the full bar.
   useEffect(() => {
@@ -124,9 +115,6 @@ export const Header: React.FC<Props> = ({ className }) => {
     setIsModalOpen((prev) => !prev);
   };
 
-  // The admin panel has its own top bar; the public menu only gets in the way there.
-  if (pathname.startsWith("/admin")) return null;
-
   return (
     <>
       <AdCarousel className="absolute top-0 z-10" />
@@ -138,19 +126,19 @@ export const Header: React.FC<Props> = ({ className }) => {
         className={cn("fixed inset-x-0 top-0 z-50 flex flex-col items-center px-3 pt-3 sm:pt-4", className)}
       >
         <nav
-          aria-label="Main"
+          aria-label={t.nav.label}
           className="
-            flex h-16 w-full max-w-md items-center justify-between gap-1
+            grid h-16 w-full max-w-md grid-cols-[1fr_auto_1fr] items-center gap-1
             rounded-full border border-white/10 bg-black/60 pl-2 pr-2
             shadow-[16px_24px_20px_8px_rgba(0,0,0,0.4),inset_0_1px_0_0_rgba(255,255,255,0.06)]
             backdrop-blur-xl
-            lg:w-auto lg:max-w-none lg:justify-start
+            lg:flex lg:w-auto lg:max-w-none
           "
         >
           {/* Logo */}
           <Link
             href={sectionHref("home")}
-            aria-label="Vladizzii Tattoo, back to top"
+            aria-label={t.nav.backToTop}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition hover:bg-white/5"
           >
             <Image src="/header_img/rose.svg" alt="" width={34} height={34} priority />
@@ -160,12 +148,12 @@ export const Header: React.FC<Props> = ({ className }) => {
 
           {/* Desktop links */}
           <ul className="hidden items-center lg:flex">
-            {routes.map((route) => {
-              const isActive = active === route.path;
+            {sections.map((id) => {
+              const isActive = active === id;
               return (
-                <li key={route.path}>
+                <li key={id}>
                   <Link
-                    href={sectionHref(route.path)}
+                    href={sectionHref(id)}
                     aria-current={isActive ? "true" : undefined}
                     className={cn(
                       "relative block rounded-full px-3.5 py-2 text-[15px] font-light transition-colors duration-300 xl:px-4",
@@ -179,7 +167,7 @@ export const Header: React.FC<Props> = ({ className }) => {
                         className="absolute inset-0 rounded-full bg-white/10"
                       />
                     )}
-                    <span className="relative">{route.name}</span>
+                    <span className="relative">{t.nav[id]}</span>
                   </Link>
                 </li>
               );
@@ -190,18 +178,23 @@ export const Header: React.FC<Props> = ({ className }) => {
 
           {/* Desktop schedule */}
           <BookButton onClick={toggleSchedule} className="hidden lg:inline-flex">
-            Schedule
+            {t.nav.schedule}
           </BookButton>
 
-          {/* Phone / tablet: Book sits in the middle (logo and menu button are the same width) */}
+          {/* Phone / tablet: Book sits in the middle (the columns on both sides are equally wide) */}
           <BookButton onClick={toggleSchedule} size="sm" className="lg:hidden">
-            Book
+            {t.nav.bookShort}
           </BookButton>
 
-          <div className="flex items-center lg:hidden">
+          <div className="flex items-center justify-self-end">
+            {/* Switching keeps the visitor in the section they were reading. */}
+            <LanguageSwitcher
+              hash={active && active !== "home" ? `#${active}` : ""}
+              onOpen={() => setIsMenuOpen(false)}
+            />
             <button
               type="button"
-              aria-label={isMenuOpen || isModalOpen ? "Close menu" : "Open menu"}
+              aria-label={isMenuOpen || isModalOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={isMenuOpen}
               onClick={() => {
                 if (isModalOpen) {
@@ -210,7 +203,7 @@ export const Header: React.FC<Props> = ({ className }) => {
                 }
                 setIsMenuOpen((prev) => !prev);
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full text-white transition hover:bg-white/5"
+              className="flex h-12 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/5 sm:w-12 lg:hidden"
             >
               {isMenuOpen || isModalOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -231,19 +224,19 @@ export const Header: React.FC<Props> = ({ className }) => {
               "
             >
               <ul className="flex flex-col">
-                {routes.map((route) => {
-                  const isActive = active === route.path;
+                {sections.map((id) => {
+                  const isActive = active === id;
                   return (
-                    <li key={route.path}>
+                    <li key={id}>
                       <Link
-                        href={sectionHref(route.path)}
+                        href={sectionHref(id)}
                         onClick={() => setIsMenuOpen(false)}
                         className={cn(
                           "flex items-center justify-between rounded-2xl px-4 py-3 text-lg font-light transition-colors",
                           isActive ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white",
                         )}
                       >
-                        {route.name}
+                        {t.nav[id]}
                         {isActive && <span className="h-1.5 w-1.5 rounded-full bg-white animate-glow" />}
                       </Link>
                     </li>
